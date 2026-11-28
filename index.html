@@ -8,7 +8,9 @@
 <div class="hud" id="hud"><div>VELOCIDADE<br><b><span id="spd">0</span> km/h</b></div><div>DISTÂNCIA<br><b><span id="dst">0</span> m</b></div><div>MOEDAS<br><b class="gold" id="runCoins">0</b></div><div>FASE<br><b id="level">1</b></div></div><div id="toast"></div>
 <div class="touch" id="touch"><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowUp">▲</button><button data-k="ArrowRight">▶</button></div>
 <script type="module">
-let THREE;\ntry { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }\ncatch (firstError) { try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); } catch (secondError) { document.getElementById('toast').textContent='Não foi possível carregar os gráficos 3D. Verifique a internet e atualize a página.'; document.getElementById('toast').style.display='block'; throw secondError; } }
+let THREE;
+try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+catch (firstError) { try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); } catch (secondError) { document.getElementById('toast').textContent='Não foi possível carregar os gráficos 3D. Verifique a internet e atualize a página.'; document.getElementById('toast').style.display='block'; throw secondError; } }
 const catalog=[
 {id:'starter',name:'Comet S',price:0,max:155,color:0xe6322c,style:'Esportivo equilibrado',emoji:'🏎️'},
 {id:'vortex',name:'Vortex GT',price:350,max:185,color:0x2478df,style:'Aceleração forte',emoji:'🚘'},
