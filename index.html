@@ -7,8 +7,19 @@
 <div id="shop" class="screen hidden"><div class="panel"><h2>🏁 LOJA & GARAGEM</h2><div class="balance">🪙 <span id="coinsShop">0</span> moedas</div><div class="tabs"><button id="tabCars">CARROS</button><button class="secondary" id="tabColors">CORES</button></div><div id="cars" class="cards"></div><div id="colors" class="swatches hidden"></div><button class="secondary" id="back">VOLTAR</button></div></div>
 <div id="hud"><div class="stat">VELOCIDADE<b id="speed">0 km/h</b></div><div class="stat">DISTÂNCIA<b id="distance">0 m</b></div><div class="stat">MOEDAS<b id="earned">0</b></div><div class="stat">FASE<b id="level">1</b></div></div><div id="controls"><button id="left">◀</button><button id="right">▶</button></div><div id="toast"></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const $=id=>document.getElementById(id);
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (e1) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (e2) {
+    document.getElementById('toast').textContent = 'Falha ao carregar o 3D. Confira a internet e recarregue.';
+    document.getElementById('toast').style.display = 'block';
+    throw e2;
+  }
+}
+const $=id=>document.getElementById(id);\nwindow.__urbanRush3DLoaded=true;
 const cars=[{id:0,n:'Comet S',price:0,max:150,color:0xe6322c,emoji:'🏎️'},{id:1,n:'Vortex GT',price:300,max:185,color:0x2478df,emoji:'🚘'},{id:2,n:'Phantom XR',price:700,max:215,color:0x30343b,emoji:'🏎️'},{id:3,n:'Thunder RS',price:1300,max:245,color:0xe2ae26,emoji:'🚗'},{id:4,n:'Nebula X',price:2200,max:270,color:0x8d42c9,emoji:'🏎️'}];
 const paints=[['Vermelho',0xe6322c],['Azul',0x2478df],['Amarelo',0xffc52e],['Verde',0x25a66a],['Roxo',0x8d42c9],['Preto',0x222831],['Branco',0xe8edf2],['Laranja',0xf07824]];
 let coins=+(localStorage.urCoins||0),owned=JSON.parse(localStorage.urOwned||'[0]'),selected=+(localStorage.urCar||0),paint=+(localStorage.urPaint||cars[0].color),earned=0;
@@ -19,7 +30,7 @@ $('colors').onclick=e=>{if(!e.target.dataset.paint)return;paint=+e.target.datase
 $('tabCars').onclick=()=>renderShop('cars');$('tabColors').onclick=()=>renderShop('colors');$('openShop').onclick=()=>{$('menu').classList.add('hidden');$('shop').classList.remove('hidden');renderShop();save()};$('back').onclick=()=>{$('shop').classList.add('hidden');$('menu').classList.remove('hidden')};
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6ca);scene.fog=new THREE.Fog(0x91b6ca,50,210);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,500);camera.position.set(0,5.5,10);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.4));renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.15));renderer.setSize(innerWidth,innerHeight);renderer.domElement.style.position='fixed';renderer.domElement.style.inset='0';renderer.domElement.style.zIndex='0';document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x46515a,2));let sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(-10,25,15);scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
 let ground=new THREE.Mesh(new THREE.PlaneGeometry(220,600),mat(0x526b50));ground.rotation.x=-Math.PI/2;ground.position.z=-220;scene.add(ground);
