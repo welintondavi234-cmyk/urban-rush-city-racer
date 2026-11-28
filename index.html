@@ -1,6 +1,34 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>URBAN RUSH — City Racer</title><style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#07111d;color:#fff;font-family:Arial,sans-serif}canvas{display:block}.screen{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(110deg,#07111deF,#07111d88),radial-gradient(circle at 75% 45%,#e18a31aa,transparent 45%)}.hero{width:min(560px,92vw);text-align:center;padding:26px}.tag{letter-spacing:5px;color:#ffb52e;font-size:11px;font-weight:bold}h1{font-size:clamp(48px,12vw,88px);line-height:.9;margin:15px 0;font-style:italic;font-weight:1000;text-shadow:0 7px 25px #000}h1 span{color:#ffb52e}.sub{color:#c9d5df;line-height:1.6}.preview{height:145px;position:relative;margin:18px auto 24px;overflow:hidden;border-radius:16px;background:linear-gradient(#344f66,#192c3b 55%,#242a2f 56%,#12171d);border:1px solid #ffffff35}.preview:before,.preview:after{content:"";position:absolute;top:0;bottom:0;width:35%;background:repeating-linear-gradient(90deg,#87939b 0 35px,#40515f 35px 62px);opacity:.65;transform:skewY(-12deg)}.preview:before{left:-5%}.preview:after{right:-5%}.carshow{position:absolute;z-index:2;left:50%;bottom:15px;transform:translateX(-50%);font-size:86px;filter:drop-shadow(0 12px 7px #0009);animation:drive 2.8s ease-in-out infinite}@keyframes drive{0%,100%{transform:translate(-50%,0) rotate(-2deg)}50%{transform:translate(-50%,-8px) rotate(2deg)}}button{border:0;border-radius:10px;background:#ffb52e;color:#111923;font-size:16px;font-weight:1000;letter-spacing:2px;padding:17px 48px;box-shadow:0 5px 0 #a9630d;cursor:pointer}button:active{transform:translateY(3px);box-shadow:0 2px 0 #a9630d}.help{font-size:11px;color:#c4d0da;margin-top:20px}.hud{position:fixed;z-index:2;top:15px;left:15px;right:15px;display:none;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000}.hud b{font-size:22px}.hud div{background:#07111dbb;border:1px solid #ffffff22;border-radius:9px;padding:8px 12px;font-size:10px}.hud span{color:#ffb52e}#toast{position:fixed;z-index:3;top:38%;left:50%;transform:translate(-50%,-50%);font-size:30px;font-weight:1000;text-align:center;text-shadow:0 3px 10px #000;display:none}.touch{display:none;position:fixed;z-index:4;bottom:16px;left:0;right:0;justify-content:space-between;padding:0 16px}.touch button{padding:0;width:58px;height:58px;border-radius:50%;font-size:22px;letter-spacing:0;background:#ffb52ddd}@media(max-width:650px){.touch{display:flex}.hero{padding:15px}.preview{height:115px}.carshow{font-size:70px}}
+
+/* Ajustes para celular */
+html,body{width:100%;height:100%;height:100dvh;overscroll-behavior:none;touch-action:none}
+canvas{width:100%;height:100%;touch-action:none}
+button{ -webkit-tap-highlight-color:transparent; touch-action:none; user-select:none}
+@media(max-width:700px){
+  .hero{width:94vw;padding:12px}
+  .tag{font-size:9px;letter-spacing:3px}
+  h1{font-size:clamp(42px,13vw,64px);margin:10px 0}
+  .sub{font-size:13px}
+  .preview{height:100px;margin:12px auto 16px}
+  .carshow{font-size:64px;bottom:7px}
+  .help{font-size:10px;line-height:1.6;margin-top:15px}
+  #hud{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;gap:5px}
+  #hud>div{padding:6px 8px;font-size:9px}
+  #hud b{font-size:16px}
+  .touch{display:flex;align-items:end;bottom:max(12px,env(safe-area-inset-bottom));padding:0 14px;pointer-events:none}
+  .touch button{pointer-events:auto;width:clamp(52px,15vw,68px);height:clamp(52px,15vw,68px);font-size:22px;border:2px solid #fff9;background:#ffb52eeF;box-shadow:0 4px 12px #0008}
+  .touch button:nth-child(1){margin-right:4px}
+  .touch button:nth-child(2){margin-right:auto;margin-left:4px}
+  .touch button:nth-child(3){margin-left:auto;margin-right:4px}
+  .touch button:nth-child(4){margin-left:4px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .touch{bottom:max(10px,env(safe-area-inset-bottom))}
+  .touch button{width:58px;height:58px}
+  #toast{width:90%;font-size:24px}
+}
 </style></head><body>
 <div class="screen" id="menu"><div class="hero"><div class="tag">CORRIDA URBANA • EXPERIÊNCIA 3D</div><h1>URBAN <span>RUSH</span></h1><div class="sub">Domine as ruas. Desvie do trânsito. Faça seu próprio recorde.</div><div class="preview"><div class="carshow">🏎️</div></div><button id="play">JOGAR</button><div class="help">W / ↑ acelerar &nbsp; A D / ← → virar &nbsp; S / ↓ frear<br>No celular, use os controles na tela.</div></div></div>
 <div class="hud" id="hud"><div>VELOCIDADE<br><b><span id="spd">0</span> km/h</b></div><div>DISTÂNCIA<br><b><span id="dst">0</span> m</b></div><div>PONTOS<br><b id="pts">0</b></div></div><div id="toast"></div>
@@ -8,8 +36,8 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8eb5ce);scene.fog=new THREE.Fog(0x8eb5ce,45,190);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,450);camera.position.set(0,5.4,10);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(innerWidth<700?72:65,innerWidth/innerHeight,.1,450);camera.position.set(0,5.4,10);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=innerWidth>=700;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdaf0ff,0x46515a,2));const sun=new THREE.DirectionalLight(0xffe3b7,2.1);sun.position.set(-25,40,20);sun.castShadow=true;scene.add(sun);
 const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65});
 const road=new THREE.Mesh(new THREE.PlaneGeometry(16,520),material(0x303840));road.rotation.x=-Math.PI/2;road.position.z=-175;scene.add(road);
@@ -25,5 +53,5 @@ const toast=document.querySelector('#toast');function announce(t){toast.textCont
 document.querySelector('#play').onclick=()=>{document.querySelector('#menu').style.display='none';document.querySelector('#hud').style.display='flex';active=true;speed=40;damage=0;distance=0;score=0;traffic.forEach((c,i)=>reset(c,-35-i*43))};
 function explosion(){const group=new THREE.Group();for(let i=0;i<24;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.22,7,6),new THREE.MeshBasicMaterial({color:[0xff6a00,0xffd23d,0xe83220][i%3]}));m.position.set((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2);group.add(m)}group.position.copy(player.position);scene.add(group);let t=0;const boom=()=>{t+=.05;group.scale.setScalar(1+t*2);group.children.forEach(o=>o.position.y+=.04);if(t<1)requestAnimationFrame(boom);else scene.remove(group)};boom()}
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(active){let accel=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS||keys.Space;speed=THREE.MathUtils.damp(speed,accel?150:brake?20:72,2,dt);let steer=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);player.position.x=THREE.MathUtils.clamp(player.position.x+steer*dt*(3.7+speed*.035),-6.2,6.2);player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*.12,7,dt);let move=speed*dt*.22;distance+=move;score+=Math.floor(move*2);dashes.forEach(d=>{d.position.z+=move;if(d.position.z>22)d.position.z-=450});buildings.forEach(b=>{b.position.z+=move;if(b.position.z>35)b.position.z-=450});invuln=Math.max(0,invuln-dt);for(let c of traffic){c.position.z+=move*(.8+speed/170);if(c.position.z>18){reset(c,-300-Math.random()*90);score+=100}if(invuln===0&&Math.abs(player.position.x-c.position.x)<1.45&&Math.abs(player.position.z-c.position.z)<2.4){damage++;invuln=1.2;speed=Math.max(15,speed*.45);if(damage===1){announce('PARA-CHOQUE DANIFICADO!');player.children[0].material=material(0x777777)}else{announce('EXPLOSÃO! FIM DA CORRIDA');explosion();active=false;setTimeout(()=>{document.querySelector('#menu').style.display='grid';document.querySelector('#hud').style.display='none';document.querySelector('.sub').textContent='Sua corrida terminou! Toque em JOGAR para tentar novamente.';document.querySelector('#play').textContent='JOGAR NOVAMENTE'},1600)}reset(c,-260-Math.random()*35)}}document.querySelector('#spd').textContent=Math.round(speed);document.querySelector('#dst').textContent=Math.floor(distance);document.querySelector('#pts').textContent=score}camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.38,3,dt);camera.lookAt(player.position.x*.2,1,-9);renderer.render(scene,camera)}loop();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<700?72:65;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:2));renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
